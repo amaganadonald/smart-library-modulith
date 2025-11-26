@@ -1,0 +1,113 @@
+server:
+  port: 9006
+  ssl:
+    enabled: true
+    key-store: classpath:keystore/fms.p12
+    key-store-password: fmsauth
+    key-store-type: PKCS12
+    key-alias: fms
+    enabled-protocols: TLSv1.2, TLSv1.3
+    http2:
+      enable: true
+    protocol: TLS
+    ciphers: TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256, TLS_AES_256_GCM_SHA384, TLS_AES_128_GCM_SHA256, TLS_CHACHA20_POLY1305_SHA256, TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384, TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256
+
+spring:
+  application:
+    name: smartLibrary
+
+  datasource:
+    postgresql:
+      url: jdbc:postgresql://localhost:5455/smartlibrary
+      username: keycloak
+      password: keycloak
+      driver-class-name: org.postgresql.Driver
+    mysql:
+      url: jdbc://mysql://localhost:3306/library-batch
+      username: root
+      password: demo
+      driver-class-name: com.mysql.cj.jdbc.Driver
+  devtools:
+    livereload:
+      enabled: false
+    restart:
+      enabled: false
+  profiles:
+    active: local
+  jpa:
+    show-sql: true
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    database: postgresql
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        format_sql: true
+        connection:
+          provider_disables_autocommit: true
+        generate_statistics: false
+        jdbc:
+          batch_size: 25
+          time_zone: UTC
+        order_inserts: true
+        order_updates: true
+        query:
+          fail_on_pagination_over_collection_fetch: true
+          in_clause_parameter_padding: true
+  batch:
+    jdbc:
+      initialize-schema: always
+    job:
+      enabled: false
+  main:
+    allow-bean-definition-overriding: true
+
+  thymeleaf:
+    check-template-location: false
+
+mail:
+  host: localhost
+  port: 1025
+  username: "admin"
+  password: "secret"
+  from: "noreply@fms.com"
+  default-to: "admin@fms.com"
+  properties:
+    mail:
+      smtp:
+        auth: false
+        starttls:
+          enable: false
+
+logging:
+  level:
+    org.springframework.batch: DEBUG
+    org.springframework.batch.core.step.AbstractStep: DEBUG
+    org.springframework.batch.core.job.AbstractJob: DEBUG
+    org.springframework.jdbc.core: DEBUG
+    org.springframework.transaction: DEBUG
+
+
+management:
+  endpoints:
+    web:
+      base-path: /rest/actuator
+      exposure:
+        include: '*'
+springdoc:
+  version: '@springdoc.version@'
+  api-docs:
+    version: openapi_3_1
+  swagger-ui:
+    display-request-duration: true
+    groups-order: DESC
+    operationsSorter: method
+    disable-swagger-default-url: true
+    use-root-path: true
+  show-actuator: true
+  #group-configs:
+    #  - group: stores
+  #    paths-to--natch: /store/**
+  cache:
+    disabled: true
+

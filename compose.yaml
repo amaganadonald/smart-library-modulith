@@ -1,0 +1,45 @@
+services:
+  db:
+    image: mysql:latest
+    restart: always
+    container_name: mysql
+    ports:
+      - '3307:3306'
+    environment:
+      MYSQL_ROOT_PASSWORD: demo
+      MYSQL_ROOT_USER: root
+      MYSQL_DATABASE: library-batch
+      MYSQL_ROOT_HOST: '%'
+
+  ftp-server:
+    image: stilliard/pure-ftpd
+    container_name: ftp-server
+    restart: always
+    ports:
+      - "21:21"
+      - "30000-30009:30000-30009"
+    environment:
+      FTP_USER_NAME: demo
+      FTP_USER_PASS: demo123
+      FTP_USER_HOME: /home/demo
+    volumes:
+      - ./ftp-data:/home/demo
+
+  maildev:
+    image: maildev/maildev
+    container_name: maildev
+    restart: always
+    ports:
+      - "1080:1080"   # Web UI
+      - "1025:1025"   # SMTP server
+    environment:
+      MAILDEV_INCOMING_USER: admin
+      MAILDEV_INCOMING_PASS: secret
+      MAILDEV_AUTO_RELAY: "true"
+      MAILDEV_SMTP_PORT: 1025
+      MAILDEV_WEB_PORT: 1080
+    volumes:
+      - maildev_data:/home/maildev
+
+volumes:
+  maildev_data:
